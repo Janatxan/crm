@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mi CRM · Networking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f8f7f5;--bg3:#f0efe9;
+  --text:#1a1a18;--text2:#6b6b67;--text3:#9b9b97;
+  --border:#e8e7e3;--border2:#d0cfc9;
+  --red:#E24B4A;--amber:#BA7517;
+  --radius:10px;--radius-lg:14px;
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg2);color:var(--text);font-size:14px;min-height:100vh}
+
+/* Login screen */
+#login-screen{position:fixed;inset:0;background:var(--bg2);display:flex;align-items:center;justify-content:center;z-index:999}
+.login-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem 2rem;width:100%;max-width:340px;text-align:center}
+.login-logo{width:40px;height:40px;border-radius:50%;background:var(--text);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem}
+.login-title{font-size:18px;font-weight:600;margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--text2);margin-bottom:1.5rem}
+.login-box input[type=password]{text-align:center;letter-spacing:.15em;font-size:16px;margin-bottom:10px}
+.login-btn{width:100%;padding:9px;background:var(--text);color:var(--bg);border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;margin-bottom:8px}
+.login-btn:hover{opacity:.85}
+.login-error{font-size:12px;color:var(--red);min-height:16px;margin-top:4px}
+input,select,textarea,button{font-family:inherit;font-size:14px}
+input[type=text],input[type=date],input[type=email],select,textarea{
+  width:100%;padding:8px 10px;border:1px solid var(--border2);border-radius:8px;
+  background:var(--bg);color:var(--text);outline:none;transition:border-color .15s
+}
+input:focus,select:focus,textarea:focus{border-color:#999}
+textarea{resize:vertical;min-height:60px}
+
+.layout{display:flex;min-height:100vh}
+.sidebar{width:210px;background:var(--bg);border-right:1px solid var(--border);padding:1.25rem 1rem;flex-shrink:0;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
+.main{flex:1;padding:2rem;max-width:920px}
+.logo{font-size:15px;font-weight:600;padding:0 8px 1.25rem;color:var(--text);display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--text);flex-shrink:0}
+
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;border:none;background:none;width:100%;text-align:left;transition:background .1s}
+.nav-item:hover{background:var(--bg2);color:var(--text)}
+.nav-item.active{background:var(--bg3);color:var(--text);font-weight:500}
+.nav-icon{width:15px;height:15px;flex-shrink:0;opacity:.65}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;border-radius:20px;font-size:10px;padding:1px 6px;font-weight:600;display:none}
+
+.nav-section{font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--text3);text-transform:uppercase;padding:12px 10px 4px;margin-top:4px}
+
+.view{display:none}.view.active{display:block}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.page-title{font-size:20px;font-weight:600}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;border:1px solid var(--border2);background:var(--bg);color:var(--text);cursor:pointer;font-size:13px;transition:background .1s;white-space:nowrap}
+.btn:hover{background:var(--bg3)}
+.btn-dark{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn-dark:hover{opacity:.85}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.ccard{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.ccard:hover{border-color:var(--border2);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.ccard.overdue{border-left:3px solid var(--red)}
+.ccard.due-soon{border-left:3px solid #EF9F27}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0}
+.card-name{font-size:14px;font-weight:500;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-sub{font-size:12px;color:var(--text2);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-next{font-size:11px;color:var(--text2);margin-top:8px;display:flex;align-items:center;gap:4px}
+
+.badge{display:inline-flex;align-items:center;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.b-active{background:#C0DD97;color:#27500A}
+.b-follow{background:#FAC775;color:#633806}
+.b-cold{background:#e8e7e3;color:#5a5a56}
+.b-new{background:#B5D4F4;color:#0C447C}
+.tag-pill{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);margin:2px 2px 0 0}
+
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem}
+.fbtn{font-size:12px;padding:5px 12px;border:1px solid var(--border2);border-radius:20px;background:none;color:var(--text2);cursor:pointer;transition:all .1s}
+.fbtn:hover{border-color:#999;color:var(--text)}
+.fbtn.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+.search-row{display:flex;gap:8px;margin-bottom:1rem}
+.search-row input{flex:1}
+
+.actions-list{display:flex;flex-direction:column;gap:8px}
+.aitem{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.aitem.overdue{border-left:3px solid var(--red)}
+.aitem.due-soon{border-left:3px solid #EF9F27}
+.acheck{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .1s}
+.acheck:hover{border-color:#888}
+.atitle{font-size:13px;font-weight:500}
+.ameta{font-size:12px;color:var(--text2);margin-top:2px}
+.adate{font-size:12px;white-space:nowrap}
+.overdue .adate{color:var(--red)}
+.due-soon .adate{color:var(--amber)}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:2rem}
+.scard{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;text-align:center}
+.snum{font-size:24px;font-weight:600}
+.slbl{font-size:11px;color:var(--text2);margin-top:4px}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.28);display:flex;align-items:flex-start;justify-content:center;z-index:200;padding:2rem 1rem;overflow-y:auto}
+.modal{background:var(--bg);border-radius:var(--radius-lg);border:1px solid var(--border);padding:1.5rem;width:100%;max-width:540px;margin:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem}
+.modal-title{font-size:16px;font-weight:600}
+.xbtn{background:none;border:none;cursor:pointer;color:var(--text2);padding:4px;border-radius:6px;font-size:20px;line-height:1}
+.xbtn:hover{background:var(--bg3)}
+.fg{margin-bottom:10px}
+.fl{font-size:12px;color:var(--text2);margin-bottom:4px;display:block}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.section-lbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin:1.25rem 0 8px}
+.int-item{background:var(--bg2);border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.int-date{font-size:11px;color:var(--text3)}
+.int-note{font-size:13px;margin-top:2px}
+.empty{text-align:center;padding:4rem 1rem;color:var(--text2)}
+
+.tag-input-wrap{display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px solid var(--border2);border-radius:8px;padding:5px 8px;min-height:36px;cursor:text;background:var(--bg)}
+.tag-input-wrap:focus-within{border-color:#999}
+.tag-input-wrap input{border:none!important;outline:none!important;padding:2px 0!important;flex:1;min-width:80px;background:transparent!important;width:auto}
+.tag-rm{background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;line-height:1;padding:0 0 0 2px}
+.tag-rm:hover{color:var(--text)}
+
+/* Sync panel */
+.sync-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.5rem}
+.sync-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.sync-desc{font-size:13px;color:var(--text2);margin-bottom:1rem;line-height:1.5}
+.sync-status{font-size:12px;color:var(--text3);margin-top:8px;display:flex;align-items:center;gap:6px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.sync-dot.ok{background:#3B6D11}
+.sync-dot.warn{background:var(--amber)}
+
+.sidebar-bottom{margin-top:auto;padding-top:1rem;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:4px}
+.sidebar-hint{font-size:11px;color:var(--text3);padding:4px 10px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" style="position:fixed;inset:0;background:var(--bg2);display:flex;align-items:center;justify-content:center;z-index:999">
+  <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem 2rem;width:100%;max-width:340px;text-align:center">
+    <div style="width:42px;height:42px;border-radius:50%;background:var(--text);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <div style="font-size:18px;font-weight:600;margin-bottom:6px">CRM Networking</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:1.5rem">Introduce tu contraseña para acceder</div>
+    <input type="password" id="pwd-input" placeholder="Contraseña" style="text-align:center;letter-spacing:.2em;font-size:16px;margin-bottom:10px" onkeydown="if(event.key==='Enter')checkPwd()"/>
+    <button onclick="checkPwd()" style="width:100%;padding:9px;background:var(--text);color:var(--bg);border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;margin-bottom:8px">Entrar</button>
+    <div id="pwd-error" style="font-size:12px;color:var(--red);min-height:16px"></div>
+  </div>
+</div>
+
+<div class="layout" id="app-layout" style="display:none">
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-dot"></div>CRM Networking</div>
+
+    <button class="nav-item active" onclick="switchView('contacts',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Contactos
+    </button>
+    <button class="nav-item" onclick="switchView('actions',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Acciones
+      <span class="nav-badge" id="badge">0</span>
+    </button>
+    <button class="nav-item" onclick="switchView('stats',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Resumen
+    </button>
+
+    <div class="nav-section">Datos</div>
+    <button class="nav-item" onclick="switchView('sync',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+      Sincronizar
+    </button>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-hint" id="save-hint">Guardado automáticamente</div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- CONTACTOS -->
+    <div class="view active" id="view-contacts">
+      <div class="page-header">
+        <h1 class="page-title">Contactos</h1>
+        <button class="btn btn-dark" onclick="openNewContact()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nuevo contacto
+        </button>
+      </div>
+      <div class="search-row">
+        <input type="text" id="search-input" placeholder="Buscar por nombre, empresa, etiqueta..." oninput="renderContacts()"/>
+      </div>
+      <div class="filter-row" id="filter-row"></div>
+      <div class="contact-grid" id="contacts-grid"></div>
+    </div>
+
+    <!-- ACCIONES -->
+    <div class="view" id="view-actions">
+      <div class="page-header"><h1 class="page-title">Acciones pendientes</h1></div>
+      <div class="filter-row">
+        <button class="fbtn active" id="af-all" onclick="filterActions('all')">Todas</button>
+        <button class="fbtn" id="af-overdue" onclick="filterActions('overdue')">Vencidas</button>
+        <button class="fbtn" id="af-today" onclick="filterActions('today')">Hoy</button>
+        <button class="fbtn" id="af-week" onclick="filterActions('week')">Esta semana</button>
+      </div>
+      <div class="actions-list" id="actions-list"></div>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="view" id="view-stats">
+      <div class="page-header"><h1 class="page-title">Resumen</h1></div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div id="stats-body"></div>
+    </div>
+
+    <!-- SINCRONIZAR -->
+    <div class="view" id="view-sync">
+      <div class="page-header"><h1 class="page-title">Sincronizar entre dispositivos</h1></div>
+
+      <div class="sync-box">
+        <div class="sync-title">📤 Exportar datos</div>
+        <div class="sync-desc">Descarga un archivo con todos tus contactos e historial. Guárdalo en Google Drive, iCloud o donde prefieras para tenerlo de respaldo.</div>
+        <button class="btn btn-dark" onclick="exportData()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Descargar crm-backup.json
+        </button>
+        <div class="sync-status"><div class="sync-dot ok"></div><span id="export-info">Listo para exportar</span></div>
+      </div>
+
+      <div class="sync-box">
+        <div class="sync-title">📥 Importar datos</div>
+        <div class="sync-desc">En un dispositivo nuevo, importa el archivo JSON para restaurar todos tus datos. <strong>Atención:</strong> esto reemplazará los datos actuales en este dispositivo.</div>
+        <button class="btn" onclick="document.getElementById('import-file').click()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Seleccionar archivo JSON
+        </button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)"/>
+        <div class="sync-status"><div class="sync-dot" id="import-dot"></div><span id="import-info">Ningún archivo seleccionado</span></div>
+      </div>
+
+      <div class="sync-box">
+        <div class="sync-title">💡 Flujo recomendado</div>
+        <div class="sync-desc" style="margin-bottom:0">
+          <strong>Ordenador principal →</strong> trabaja aquí normalmente, los datos se guardan solos.<br><br>
+          <strong>Cuando cambies de dispositivo:</strong><br>
+          1. En el dispositivo actual: exporta el archivo JSON<br>
+          2. Súbelo a Google Drive o mándatelo por email<br>
+          3. En el otro dispositivo: descarga el JSON e impórtalo aquí<br><br>
+          <strong>Próximamente:</strong> sincronización automática con Google Drive (requiere configuración adicional).
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div><!-- end app-layout -->
+
+<div id="mc"></div>
+
+<script>
+/* PASSWORD PROTECTION */
+const PWD_KEY='crm_auth';
+const PWD_HASH='a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3'; // SHA-256 de "123"
+
+async function sha256(str){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function checkPwd(){
+  const val=document.getElementById('pwd-input').value;
+  const hash=await sha256(val);
+  if(hash===PWD_HASH){
+    sessionStorage.setItem(PWD_KEY,'ok');
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app-layout').style.display='flex';
+    loadDB();
+  } else {
+    const err=document.getElementById('pwd-error');
+    err.textContent='Contraseña incorrecta';
+    document.getElementById('pwd-input').value='';
+    document.getElementById('pwd-input').focus();
+    setTimeout(()=>err.textContent='',2500);
+  }
+}
+
+function initAuth(){
+  if(sessionStorage.getItem(PWD_KEY)==='ok'){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app-layout').style.display='flex';
+  } else {
+    setTimeout(()=>document.getElementById('pwd-input').focus(),100);
+  }
+}
+
+/* APP */
+const COLORS=[{bg:'#EDE9FC',text:'#3C3489'},{bg:'#D4F0E5',text:'#085041'},{bg:'#FDE8DF',text:'#712B13'},{bg:'#FDE0EA',text:'#72243E'},{bg:'#DEEEFA',text:'#0C447C'},{bg:'#FEF0D5',text:'#633806'}];
+const SL={active:'Activo',follow:'Seguimiento',cold:'Frío',new:'Nuevo'};
+const SB={active:'b-active',follow:'b-follow',cold:'b-cold',new:'b-new'};
+const SK='networking_crm_v2';
+
+function acolor(n){let h=0;for(let c of n)h=(h*31+c.charCodeAt(0))%COLORS.length;return COLORS[h];}
+function initials(n){return n.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();}
+function today(){return new Date().toISOString().slice(0,10);}
+function daysFrom(d){return Math.round((new Date(d)-new Date(today()))/864e5);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+let db={contacts:[],nextId:1,actionFilter:'all',contactFilter:'all'};
+let editingTags=[];
+
+function loadDB(){
+  try{const r=localStorage.getItem(SK);if(r)db=JSON.parse(r);else seedData();}
+  catch(e){seedData();}
+  renderContacts();updateBadge();
+}
+
+function saveDB(){
+  try{
+    localStorage.setItem(SK,JSON.stringify(db));
+    const h=document.getElementById('save-hint');
+    if(h){h.textContent='✓ Guardado — '+new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});}
+  }catch(e){}
+}
+
+function seedData(){
+  db.contacts=[
+    {id:1,name:'Ana García',role:'Directora Comercial',company:'TechCorp',email:'ana@techcorp.com',phone:'+34 600 000 001',linkedin:'linkedin.com/in/anagarcia',tags:['tech','Madrid','speaker'],status:'active',notes:'La conocí en la conferencia de Madrid.',interactions:[{date:'2024-04-10',note:'Café sobre proyectos de IA.',type:'meeting'}],nextAction:'Enviarle propuesta de colaboración',nextDate:'2025-05-20'},
+    {id:2,name:'Carlos Ruiz',role:'CEO',company:'StartupXYZ',email:'carlos@xyz.io',phone:'',linkedin:'',tags:['SaaS','Barcelona'],status:'follow',notes:'Fundador dinámico. Busca inversión serie A.',interactions:[{date:'2024-04-01',note:'Primera llamada de intro.',type:'call'}],nextAction:'Hacer intro con inversor',nextDate:'2025-05-10'},
+    {id:3,name:'Marta López',role:'Head of Product',company:'ScaleUp',email:'marta@scaleup.com',phone:'',linkedin:'',tags:['producto','remote'],status:'new',notes:'Contacto nuevo de LinkedIn.',interactions:[],nextAction:'Enviar mensaje de bienvenida',nextDate:'2025-05-18'},
+    {id:4,name:'Javier Sanz',role:'Inversor VC',company:'Capital Fund',email:'jsanz@capfund.es',phone:'',linkedin:'',tags:['VC','Madrid'],status:'cold',notes:'Lo conozco de hace 3 años.',interactions:[{date:'2023-11-05',note:'Comida de networking.',type:'meeting'}],nextAction:'Reactivar relación',nextDate:'2025-06-01'}
+  ];
+  db.nextId=5;saveDB();
+}
+
+function actionStatus(d){
+  if(!d)return'ok';const n=daysFrom(d);
+  if(n<0)return'overdue';if(n<=3)return'due-soon';return'ok';
+}
+
+function getAllActions(){
+  return db.contacts.filter(c=>c.nextAction).map(c=>({contactId:c.id,contactName:c.name,company:c.company,title:c.nextAction,nextDate:c.nextDate}));
+}
+
+function updateBadge(){
+  const n=getAllActions().filter(a=>actionStatus(a.nextDate)==='overdue').length;
+  const b=document.getElementById('badge');
+  if(!b)return;
+  if(n>0){b.style.display='';b.textContent=n;}else b.style.display='none';
+}
+
+function allTags(){const t=new Set();db.contacts.forEach(c=>(c.tags||[]).forEach(x=>t.add(x)));return[...t].sort();}
+
+/* EXPORT / IMPORT */
+function exportData(){
+  const data=JSON.stringify({version:2,exported:new Date().toISOString(),contacts:db.contacts,nextId:db.nextId},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='crm-backup-'+today()+'.json';a.click();
+  document.getElementById('export-info').textContent='Exportado el '+new Date().toLocaleString('es');
+}
+
+function importData(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!data.contacts||!Array.isArray(data.contacts))throw new Error('Formato inválido');
+      if(!confirm(`¿Importar ${data.contacts.length} contactos? Esto reemplazará los datos actuales.`))return;
+      db.contacts=data.contacts;
+      db.nextId=data.nextId||Math.max(...data.contacts.map(c=>c.id),0)+1;
+      saveDB();renderContacts();updateBadge();
+      document.getElementById('import-dot').className='sync-dot ok';
+      document.getElementById('import-info').textContent=`✓ ${data.contacts.length} contactos importados correctamente`;
+    }catch(err){
+      document.getElementById('import-dot').className='sync-dot warn';
+      document.getElementById('import-info').textContent='Error: archivo no válido';
+    }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+/* RENDER CONTACTS */
+function renderContacts(){
+  const q=(document.getElementById('search-input')||{value:''}).value.toLowerCase();
+  const f=db.contactFilter;
+  const list=db.contacts.filter(c=>{
+    const text=(c.name+' '+(c.company||'')+' '+(c.role||'')+' '+((c.tags||[]).join(' '))).toLowerCase();
+    return(!q||text.includes(q))&&(f==='all'||c.status===f);
+  });
+  const fr=document.getElementById('filter-row');
+  if(fr)fr.innerHTML=['all','active','follow','cold','new'].map(s=>{
+    const lbl=s==='all'?'Todos':SL[s];
+    const cnt=s==='all'?db.contacts.length:db.contacts.filter(c=>c.status===s).length;
+    return`<button class="fbtn ${db.contactFilter===s?'active':''}" onclick="setContactFilter('${s}')">${lbl} <span style="opacity:.5">${cnt}</span></button>`;
+  }).join('');
+  const grid=document.getElementById('contacts-grid');
+  if(!grid)return;
+  if(!list.length){grid.innerHTML=`<div class="empty" style="grid-column:1/-1">Sin contactos encontrados</div>`;return;}
+  grid.innerHTML=list.map(c=>{
+    const col=acolor(c.name);
+    const as=c.nextAction?actionStatus(c.nextDate):'ok';
+    const cls=as==='overdue'?'ccard overdue':as==='due-soon'?'ccard due-soon':'ccard';
+    const nl=c.nextAction?(()=>{const d=daysFrom(c.nextDate);if(d<0)return`<span style="color:var(--red)">Vencida ${Math.abs(d)}d</span>`;if(d===0)return`<span style="color:var(--amber)">Hoy</span>`;if(d<=3)return`<span style="color:var(--amber)">${d}d</span>`;return c.nextDate;})():'';
+    const tagsHtml=(c.tags||[]).slice(0,3).map(t=>`<span class="tag-pill">${esc(t)}</span>`).join('');
+    return`<div class="${cls}" onclick="openContact(${c.id})">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div class="avatar" style="background:${col.bg};color:${col.text}">${initials(c.name)}</div>
+        <div style="min-width:0"><div class="card-name">${esc(c.name)}</div><div class="card-sub">${esc(c.role||'')}${c.company?` · ${esc(c.company)}`:''}</div></div>
+      </div>
+      <span class="badge ${SB[c.status]}">${SL[c.status]}</span>
+      ${tagsHtml?`<div style="margin-top:8px">${tagsHtml}</div>`:''}
+      ${c.nextAction?`<div class="card-next"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.nextAction)}</span>${nl}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function setContactFilter(f){db.contactFilter=f;renderContacts();}
+
+/* RENDER ACTIONS */
+function renderActions(){
+  const f=db.actionFilter;
+  const t=today();
+  const wk=new Date();wk.setDate(wk.getDate()+7);const wkStr=wk.toISOString().slice(0,10);
+  const list=getAllActions().filter(a=>{
+    const s=actionStatus(a.nextDate);
+    if(f==='all')return true;
+    if(f==='overdue')return s==='overdue';
+    if(f==='today')return a.nextDate===t;
+    if(f==='week')return a.nextDate>=t&&a.nextDate<=wkStr;
+    return true;
+  }).sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+  const el=document.getElementById('actions-list');
+  if(!list.length){el.innerHTML=`<div class="empty">Sin acciones en esta vista</div>`;return;}
+  el.innerHTML=list.map(a=>{
+    const s=actionStatus(a.nextDate);
+    const cls=s==='overdue'?'aitem overdue':s==='due-soon'?'aitem due-soon':'aitem';
+    const d=daysFrom(a.nextDate);
+    const dl=d<0?`Vencida ${Math.abs(d)}d`:d===0?'Hoy':d===1?'Mañana':a.nextDate;
+    const col=acolor(a.contactName);
+    return`<div class="${cls}">
+      <div class="acheck" onclick="markDone(${a.contactId})" title="Completar"></div>
+      <div class="avatar" style="width:28px;height:28px;font-size:10px;background:${col.bg};color:${col.text}">${initials(a.contactName)}</div>
+      <div style="flex:1;min-width:0"><div class="atitle">${esc(a.title)}</div><div class="ameta">${esc(a.contactName)}${a.company?` · ${esc(a.company)}`:''}</div></div>
+      <div class="adate">${dl}</div>
+      <button class="btn btn-sm" onclick="openContact(${a.contactId})">Ver</button>
+    </div>`;
+  }).join('');
+}
+
+function filterActions(f){
+  db.actionFilter=f;
+  document.querySelectorAll('.fbtn[id^=af-]').forEach(b=>b.classList.remove('active'));
+  document.getElementById('af-'+f)?.classList.add('active');
+  renderActions();
+}
+
+function markDone(cid){
+  const c=db.contacts.find(x=>x.id===cid);if(!c)return;
+  c.interactions.unshift({date:today(),note:`✓ ${c.nextAction}`,type:'done'});
+  c.nextAction='';c.nextDate='';
+  saveDB();renderActions();updateBadge();
+}
+
+/* RENDER STATS */
+function renderStats(){
+  const total=db.contacts.length;
+  const actions=getAllActions();
+  const overdue=actions.filter(a=>actionStatus(a.nextDate)==='overdue').length;
+  const soon=actions.filter(a=>actionStatus(a.nextDate)==='due-soon').length;
+  const ints=db.contacts.reduce((s,c)=>s+(c.interactions||[]).length,0);
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="scard"><div class="snum">${total}</div><div class="slbl">Contactos</div></div>
+    <div class="scard"><div class="snum" style="${overdue>0?'color:var(--red)':''}">${overdue}</div><div class="slbl">Vencidas</div></div>
+    <div class="scard"><div class="snum" style="${soon>0?'color:var(--amber)':''}">${soon}</div><div class="slbl">Esta semana</div></div>
+    <div class="scard"><div class="snum">${ints}</div><div class="slbl">Interacciones</div></div>
+  `;
+  const byStatus={};db.contacts.forEach(c=>{byStatus[c.status]=(byStatus[c.status]||0)+1;});
+  const tags=allTags().slice(0,12);
+  document.getElementById('stats-body').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem">
+      <div><div class="section-lbl">Por estado</div>
+        ${Object.entries(byStatus).map(([s,n])=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px"><span>${SL[s]}</span><span class="badge ${SB[s]}">${n}</span></div>`).join('')}
+      </div>
+      <div><div class="section-lbl">Etiquetas</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">
+          ${tags.map(t=>{const cnt=db.contacts.filter(c=>(c.tags||[]).includes(t)).length;return`<span class="tag-pill" style="cursor:pointer" onclick="filterByTag('${esc(t)}')">${esc(t)} <span style="opacity:.6">${cnt}</span></span>`;}).join('')}
+          ${!tags.length?'<span style="font-size:13px;color:var(--text2)">Sin etiquetas</span>':''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function filterByTag(t){
+  document.getElementById('search-input').value=t;
+  db.contactFilter='all';
+  document.querySelectorAll('.nav-item').forEach((b,i)=>b.classList.toggle('active',i===0));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-contacts').classList.add('active');
+  renderContacts();
+}
+
+/* TAG INPUT */
+function renderTagInput(inputId,wrap){
+  if(!wrap)return;
+  wrap.innerHTML=editingTags.map((t,i)=>`<span class="tag-pill">${esc(t)}<button class="tag-rm" onclick="rmTag(${i},'${inputId}')">×</button></span>`).join('')
+    +`<input type="text" id="${inputId}" placeholder="Etiqueta + Enter" onkeydown="handleTagKey(event,'${inputId}')" autocomplete="off"/>`;
+}
+function handleTagKey(e,id){
+  if(e.key==='Enter'||e.key===','||e.key===';'){
+    e.preventDefault();const v=e.target.value.trim().toLowerCase();
+    if(v&&!editingTags.includes(v))editingTags.push(v);
+    e.target.value='';renderTagInput(id,document.getElementById(id+'-wrap'));
+  }
+  if(e.key==='Backspace'&&!e.target.value&&editingTags.length){
+    editingTags.pop();renderTagInput(id,document.getElementById(id+'-wrap'));
+  }
+}
+function rmTag(i,id){editingTags.splice(i,1);renderTagInput(id,document.getElementById(id+'-wrap'));}
+function flushTags(id){
+  const inp=document.getElementById(id);
+  if(inp&&inp.value.trim()){const v=inp.value.trim().toLowerCase();if(!editingTags.includes(v))editingTags.push(v);}
+}
+
+/* MODALS */
+function openNewContact(){
+  editingTags=[];
+  showModal(`
+    <div class="modal-header"><span class="modal-title">Nuevo contacto</span><button class="xbtn" onclick="closeModal()">×</button></div>
+    <div class="fr"><div class="fg"><label class="fl">Nombre *</label><input type="text" id="f-name" placeholder="Nombre y apellidos"/></div>
+    <div class="fg"><label class="fl">Estado</label><select id="f-status"><option value="new">Nuevo</option><option value="active">Activo</option><option value="follow">Seguimiento</option><option value="cold">Frío</option></select></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Empresa</label><input type="text" id="f-company"/></div>
+    <div class="fg"><label class="fl">Cargo / Rol</label><input type="text" id="f-role" placeholder="CEO, PM, Inversor..."/></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Email</label><input type="text" id="f-email"/></div>
+    <div class="fg"><label class="fl">Teléfono</label><input type="text" id="f-phone"/></div></div>
+    <div class="fg"><label class="fl">LinkedIn</label><input type="text" id="f-linkedin" placeholder="linkedin.com/in/..."/></div>
+    <div class="fg"><label class="fl">Etiquetas <span style="opacity:.6;font-weight:400">(Enter para añadir)</span></label>
+    <div class="tag-input-wrap" id="f-tags-wrap"></div></div>
+    <div class="fg"><label class="fl">Notas / Contexto</label><textarea id="f-notes" placeholder="Cómo lo conociste, qué le interesa..."></textarea></div>
+    <div class="fr"><div class="fg"><label class="fl">Próxima acción</label><input type="text" id="f-next" placeholder="Enviar email, llamar..."/></div>
+    <div class="fg"><label class="fl">Fecha límite</label><input type="date" id="f-date"/></div></div>
+    <button class="btn btn-dark" style="width:100%;justify-content:center;margin-top:8px" onclick="saveNewContact()">Guardar contacto</button>
+  `);
+  renderTagInput('f-tags',document.getElementById('f-tags-wrap'));
+}
+
+function saveNewContact(){
+  flushTags('f-tags');
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){alert('El nombre es obligatorio');return;}
+  db.contacts.push({id:db.nextId++,name,company:document.getElementById('f-company').value.trim(),role:document.getElementById('f-role').value.trim(),email:document.getElementById('f-email').value.trim(),phone:document.getElementById('f-phone').value.trim(),linkedin:document.getElementById('f-linkedin').value.trim(),tags:[...editingTags],status:document.getElementById('f-status').value,notes:document.getElementById('f-notes').value.trim(),nextAction:document.getElementById('f-next').value.trim(),nextDate:document.getElementById('f-date').value,interactions:[]});
+  saveDB();closeModal();renderContacts();updateBadge();
+}
+
+function openContact(id){
+  const c=db.contacts.find(x=>x.id===id);if(!c)return;
+  editingTags=[...(c.tags||[])];
+  const col=acolor(c.name);
+  const ints=c.interactions||[];
+  showModal(`
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar" style="background:${col.bg};color:${col.text};width:34px;height:34px;font-size:12px">${initials(c.name)}</div>
+        <div><div class="modal-title">${esc(c.name)}</div><div style="font-size:12px;color:var(--text2)">${esc(c.role||'')}${c.company?` · ${esc(c.company)}`:''}</div></div>
+      </div>
+      <button class="xbtn" onclick="closeModal()">×</button>
+    </div>
+    <div class="fr3">
+      <div class="fg"><label class="fl">Nombre</label><input type="text" id="e-name" value="${esc(c.name)}"/></div>
+      <div class="fg"><label class="fl">Empresa</label><input type="text" id="e-company" value="${esc(c.company||'')}"/></div>
+      <div class="fg"><label class="fl">Cargo</label><input type="text" id="e-role" value="${esc(c.role||'')}"/></div>
+    </div>
+    <div class="fr3">
+      <div class="fg"><label class="fl">Email</label><input type="text" id="e-email" value="${esc(c.email||'')}"/></div>
+      <div class="fg"><label class="fl">Teléfono</label><input type="text" id="e-phone" value="${esc(c.phone||'')}"/></div>
+      <div class="fg"><label class="fl">Estado</label><select id="e-status">${['active','follow','cold','new'].map(s=>`<option value="${s}"${c.status===s?' selected':''}>${SL[s]}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg"><label class="fl">LinkedIn</label><input type="text" id="e-linkedin" value="${esc(c.linkedin||'')}"/></div>
+    <div class="fg"><label class="fl">Etiquetas</label><div class="tag-input-wrap" id="e-tags-wrap"></div></div>
+    <div class="fg"><label class="fl">Notas</label><textarea id="e-notes">${esc(c.notes||'')}</textarea></div>
+    <div class="fr"><div class="fg"><label class="fl">Próxima acción</label><input type="text" id="e-next" value="${esc(c.nextAction||'')}"/></div>
+    <div class="fg"><label class="fl">Fecha</label><input type="date" id="e-date" value="${c.nextDate||''}"/></div></div>
+    <div style="display:flex;gap:8px;margin-bottom:1.25rem">
+      <button class="btn btn-dark" onclick="saveContact(${c.id})">Guardar cambios</button>
+      <button class="btn" style="color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)" onclick="deleteContact(${c.id})">Eliminar</button>
+    </div>
+    <div class="section-lbl">Historial de interacciones</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <textarea id="new-int" placeholder="Nota de reunión, email, llamada..." style="flex:1;min-height:40px"></textarea>
+      <button class="btn btn-dark" style="align-self:flex-end;padding:8px 10px" onclick="addInteraction(${c.id})">+</button>
+    </div>
+    ${ints.length?ints.map(i=>`<div class="int-item"><div class="int-date">${i.date}</div><div class="int-note">${esc(i.note)}</div></div>`).join(''):'<div style="font-size:13px;color:var(--text2);padding:4px 0">Sin interacciones aún</div>'}
+  `);
+  renderTagInput('e-tags',document.getElementById('e-tags-wrap'));
+}
+
+function saveContact(id){
+  flushTags('e-tags');
+  const c=db.contacts.find(x=>x.id===id);if(!c)return;
+  c.name=document.getElementById('e-name').value.trim()||c.name;
+  c.company=document.getElementById('e-company').value.trim();
+  c.role=document.getElementById('e-role').value.trim();
+  c.email=document.getElementById('e-email').value.trim();
+  c.phone=document.getElementById('e-phone').value.trim();
+  c.linkedin=document.getElementById('e-linkedin').value.trim();
+  c.status=document.getElementById('e-status').value;
+  c.notes=document.getElementById('e-notes').value.trim();
+  c.nextAction=document.getElementById('e-next').value.trim();
+  c.nextDate=document.getElementById('e-date').value;
+  c.tags=[...editingTags];
+  saveDB();closeModal();renderContacts();updateBadge();
+}
+
+function addInteraction(id){
+  const c=db.contacts.find(x=>x.id===id);
+  const note=document.getElementById('new-int').value.trim();if(!note)return;
+  if(!c.interactions)c.interactions=[];
+  c.interactions.unshift({date:today(),note,type:'note'});
+  saveDB();openContact(id);
+}
+
+function deleteContact(id){
+  if(!confirm('¿Eliminar este contacto? No se puede deshacer.'))return;
+  db.contacts=db.contacts.filter(x=>x.id!==id);
+  saveDB();closeModal();renderContacts();updateBadge();
+}
+
+function showModal(html){document.getElementById('mc').innerHTML=`<div class="modal-overlay" onclick="handleOv(event)"><div class="modal">${html}</div></div>`;}
+function closeModal(){document.getElementById('mc').innerHTML='';}
+function handleOv(e){if(e.target.classList.contains('modal-overlay'))closeModal();}
+
+function switchView(name,btn){
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('view-'+name).classList.add('active');
+  if(name==='actions')renderActions();
+  if(name==='stats')renderStats();
+}
+
+initAuth();
+</script>
+</body>
+</html>
